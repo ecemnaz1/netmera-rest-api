@@ -26,7 +26,7 @@ tags:
     description: |
       Send push notifications to an audience or to individual users.
 
-      <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>Send Bulk Notification</strong></td><td><code>POST</code> Send one message to an audience: tags, segments, profile attributes, a location or everyone.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/send-bulk-notification">Send Bulk Notification</a></td></tr><tr><td><strong>Create Notification Definition</strong></td><td><code>POST</code> Create a reusable transactional message once; use its key for every personal send.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/create-notification-definition">Create Notification Definition</a></td></tr><tr><td><strong>Send Transactional Notification</strong></td><td><code>POST</code> Send a personal message, such as an OTP or an order update, to one or more users.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/send-transactional-notification">Send Transactional Notification</a></td></tr><tr><td><strong>Update or End Live Activity</strong></td><td><code>POST</code> Update or end an iOS Live Activity that has already started.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/update-or-end-live-activity">Update or End Live Activity</a></td></tr></tbody></table>
+      <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>Send Bulk Notification</strong></td><td><code>POST</code> Send one message to an audience: tags, segments, profile attributes, a location or everyone.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/send-bulk-notification">Send Bulk Notification</a></td></tr><tr><td><strong>Create Notification Definition</strong></td><td><code>POST</code> Create a reusable transactional message once; use its key for every personal send.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/create-notification-definition">Create Notification Definition</a></td></tr><tr><td><strong>Send Transactional Notification</strong></td><td><code>POST</code> Send a personal message, such as an OTP or an order update, to one or more users.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/send-transactional-notification">Send Transactional Notification</a></td></tr></tbody></table>
   - name: Email and SMS
     x-page-title: Email and SMS
     x-page-icon: envelope
@@ -2042,6 +2042,8 @@ paths:
   /rest/3.0/update-live-activity:
     post:
       operationId: updateLiveActivity
+      # Hidden here because its page is in the Live Activities group of the guide.
+      x-internal: true
       tags: [Push Notifications]
       summary: Update or End Live Activity
       description: |
