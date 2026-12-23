@@ -37,7 +37,7 @@ review. `scripts/guard_spec.py` runs in CI on every pull request and push and fa
   Permanently, Delete Profile Attribute from All Users and Change Segment Status carry
   `x-hideTryItPanel: true` (`MUST_HIDE_TRY_IT` in the script).
 - an endpoint that can send to many users shows Test it without the warning. Send Bulk
-  Notification, Send Transactional Notification, Start, Update or End Live Activity, Send
+  Notification, Send Transactional Notification, Update or End Live Activity, Send
   Email or SMS and Send Bulk Email (`BULK_SEND`) keep Test it open, so each one opens its
   description, right after the first paragraph, with a `{% hint style="danger" %}` block that
   starts "**Requests sent from Test it are real.**", and its first example must not set
