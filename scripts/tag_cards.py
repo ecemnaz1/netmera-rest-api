@@ -40,7 +40,7 @@ for t in spec["tags"]:
 ops = {}
 for path, item in spec["paths"].items():
     for method, op in item.items():
-        if method in ("get", "post"):
+        if method in ("get", "post") and not op.get("x-internal"):  # hidden pages get no card
             ops.setdefault(op["tags"][0], []).append((method.upper(), op))
 
 # Goal-oriented card text for the two messaging groups.
