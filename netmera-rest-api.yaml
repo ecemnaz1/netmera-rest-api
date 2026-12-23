@@ -26,7 +26,7 @@ tags:
     description: |
       Send push notifications to an audience or to individual users.
 
-      <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>Send Bulk Notification</strong></td><td><code>POST</code> Send one message to an audience: tags, segments, profile attributes, a location or everyone.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/send-bulk-notification">Send Bulk Notification</a></td></tr><tr><td><strong>Create Notification Definition</strong></td><td><code>POST</code> Create a reusable transactional message once; use its key for every personal send.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/create-notification-definition">Create Notification Definition</a></td></tr><tr><td><strong>Send Transactional Notification</strong></td><td><code>POST</code> Send a personal message, such as an OTP or an order update, to one or more users.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/send-transactional-notification">Send Transactional Notification</a></td></tr><tr><td><strong>Start, Update or End Live Activity</strong></td><td><code>POST</code> Start, update or end an iOS Live Activity for a group.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/start-update-or-end-live-activity">Start, Update or End Live Activity</a></td></tr></tbody></table>
+      <table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>Send Bulk Notification</strong></td><td><code>POST</code> Send one message to an audience: tags, segments, profile attributes, a location or everyone.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/send-bulk-notification">Send Bulk Notification</a></td></tr><tr><td><strong>Create Notification Definition</strong></td><td><code>POST</code> Create a reusable transactional message once; use its key for every personal send.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/create-notification-definition">Create Notification Definition</a></td></tr><tr><td><strong>Send Transactional Notification</strong></td><td><code>POST</code> Send a personal message, such as an OTP or an order update, to one or more users.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/send-transactional-notification">Send Transactional Notification</a></td></tr><tr><td><strong>Update or End Live Activity</strong></td><td><code>POST</code> Update or end an iOS Live Activity that has already started.</td><td><a href="https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/update-or-end-live-activity">Update or End Live Activity</a></td></tr></tbody></table>
   - name: Email and SMS
     x-page-title: Email and SMS
     x-page-icon: envelope
@@ -192,6 +192,8 @@ paths:
         - **Multi-language content** — Send a title and text per language in `languages`.
         - **Rich formats** — Add platform-specific titles, carousel and slider items, and button sets.
         - **Web push** — Send to web platforms such as Chrome and Firefox.
+        - **Live Activity (iOS)** — Start a Live Activity by setting `type` to `LIVE_ACTIVITY` and sending
+          `groupId`, `liveActAttrType`, `liveActAttr` and `contentState` in `message`.
         - **Live push updates (Android)** — Update a sent notification by passing its key in
           `customJson.refID`.
 
@@ -774,6 +776,28 @@ paths:
                         deeplink: https://www.example.com/android
                   target:
                     sendToAll: true
+              liveActivity:
+                summary: Start a Live Activity (iOS)
+                value:
+                  type: LIVE_ACTIVITY
+                  message:
+                    title: Live Activity Start
+                    text: The match has started
+                    platforms: [IOS]
+                    groupId: match-1
+                    liveActAttrType: MatchScoreAttributes
+                    liveActAttr:
+                      homeTeamName: Home Team
+                      awayTeamName: Away Team
+                      homeTeamLogo: home_team_logo
+                      awayTeamLogo: away_team_logo
+                    contentState:
+                      homeTeamScore: 0
+                      awayTeamScore: 0
+                      matchStatus: 1st Half
+                    liveActEndDate: "2030-01-01T10:00:00Z"
+                  target:
+                    tag: test-users
       responses:
         '200':
           x-netmera-verified: '2026-10-27'
@@ -1317,6 +1341,22 @@ paths:
                   platforms: [CHROME, SAFARI, EDGE, YANDEX, FIREFOX, OPERA]
                   click:
                     deeplink: https://www.netmera.com
+              liveActivity:
+                summary: Live Activity definition (iOS)
+                value:
+                  title: Live Activity Start
+                  message: The match has started
+                  platforms: [IOS]
+                  liveActAttrType: MatchScoreAttributes
+                  liveActAttr:
+                    homeTeamName: Home Team
+                    awayTeamName: Away Team
+                    homeTeamLogo: home_team_logo
+                    awayTeamLogo: away_team_logo
+                  contentState:
+                    homeTeamScore: 0
+                    awayTeamScore: 0
+                    matchStatus: 1st Half
       responses:
         '200':
           description: |
@@ -1537,6 +1577,8 @@ paths:
           `iid`, or profile attributes in `target.pa`.
         - **Per-call personalization** — Fill the definition's placeholders with `message.params` and
           override options such as `customJson`, `ttl` or the click action.
+        - **Live Activity (iOS)** — Start a Live Activity for a user from a live activity definition. Send
+          its `groupId` in `message`, unique to that user.
 
         ### How it works
 
@@ -1786,6 +1828,14 @@ paths:
                     extId: YOUR USER IDENTIFIER
                   message:
                     params: {}
+              liveActivity:
+                summary: Start a Live Activity (iOS)
+                value:
+                  notificationKey: "96"
+                  message:
+                    groupId: match-1-user-1
+                  target:
+                    extId: user_id_in_your_system
       responses:
         '200':
           x-netmera-verified: '2026-10-27'
@@ -1993,36 +2043,48 @@ paths:
     post:
       operationId: updateLiveActivity
       tags: [Push Notifications]
-      summary: Start, Update or End Live Activity
+      summary: Update or End Live Activity
       description: |
-        Starts, updates or ends an iOS Live Activity for a group. Netmera creates a live activity campaign
-        message for `groupId` and queues it for sending.
+        Updates or ends an iOS Live Activity that has already started. The request reaches every device
+        that holds an activity for the `groupId`.
 
         {% hint style="danger" %}
         **Requests sent from Test it are real.** Test it opens a request panel; pressing **Send** in
-        that panel calls the live API with the key you enter. With a production API key it starts,
-        updates or ends the Live Activity on every iOS device that holds an activity for the
-        `groupId`. Use a test application's key or a `groupId` used only by your test devices.
+        that panel calls the live API with the key you enter. With a production API key it updates
+        or ends the Live Activity on every iOS device that holds an activity for the `groupId`. Use a
+        test application's key or a `groupId` used only by your test devices.
         {% endhint %}
 
         ### Capabilities
 
-        - **Start** — Set `action` to `START` to start the activity.
         - **Update** — Set `action` to `UPDATE` to update the activity's content.
         - **End** — Set `action` to `END` to end the activity.
 
         ### How it works
 
-        1. Send the activity's `groupId` and an `action`, with the new content in `contentState`.
-        2. Netmera accepts a valid request with HTTP 200 and an empty body.
-        3. The message is sent asynchronously, only to iOS devices that hold a token for a started activity
-           with this `groupId`.
+        1. Start the activity first. This endpoint does not start one:
+           - For an audience, use [Send Bulk Notification](https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/send-bulk-notification) with
+             `type` set to `LIVE_ACTIVITY`.
+           - For one user, use [Create Notification Definition](https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/create-notification-definition),
+             then [Send Transactional Notification](https://user.netmera.com/netmera-developer-guide/api-documentation/api-reference/push-notifications/send-transactional-notification).
+           - The app can also start it on the device. See the
+             [Live Activities guide](https://user.netmera.com/netmera-developer-guide/platforms/ios/new-ios-swift/live-activities).
+        2. When the activity starts, the device sends its update token to Netmera, which stores it with the
+           activity's `groupId`.
+        3. Call this endpoint with the same `groupId` and an `action`. For `UPDATE`, send the new content in
+           `contentState`.
+        4. Netmera accepts a valid request with HTTP 200 and an empty body, then sends the message
+           asynchronously to every device that holds an update token for this `groupId`.
 
         <details>
 
         <summary>Notes</summary>
 
         - Live activities are available on iOS only.
+        - For an activity that belongs to one user, use a `groupId` that is unique to that user. If users
+          share a `groupId`, an update meant for one of them reaches all of them.
+        - HTTP 200 means that Netmera accepted the request, not that the activity changed on the device. The
+          fields of `contentState` must match the `ContentState` type defined in the app.
         - Always send `action`. A request without it returns HTTP 400, code `2001`, "An unexpected error
           occurred. Retry later.".
         - If no device has started an activity for the group, nothing is sent and no error is returned.
@@ -2042,20 +2104,23 @@ paths:
                 groupId:
                   type: "string"
                   description: |
-                    Group identifier of the live activity; it is not checked against existing live
-                    activities. An empty or missing value returns 400 with
+                    Group identifier given when the activity was started; it is not checked against
+                    existing live activities. An empty or missing value returns 400 with
                     `{"error": "Please provide a valid group id!"}`.
                 action:
                   type: "string"
                   enum:
-                    - "START"
                     - "UPDATE"
                     - "END"
                   description: |
-                    Live activity action, case-sensitive: `START`, `UPDATE` or `END`. Required; a missing
+                    Live activity action, case-sensitive: `UPDATE` or `END`. Required; a missing
                     value returns 400, code `2001`, and an invalid value 400 with an RFC 7807 body.
                 contentState:
                   type: "object"
+                  description: |
+                    New dynamic content of the live activity. Its fields must match the `ContentState` type
+                    defined in the app.
+                  additionalProperties: true
                 priority:
                   type: "integer"
                   description: "Delivery priority of the update."
@@ -2063,17 +2128,36 @@ paths:
                   type: "string"
                   format: "date-time"
                   description: |
+                    Used with `UPDATE`. Time after which the content is considered outdated.
                     ISO-8601 UTC timestamp, for example `2030-01-01T10:00:00Z`. An unparseable value returns
                     400 with code 2001.
                 dismissalDate:
                   type: "string"
                   format: "date-time"
                   description: |
+                    Used with `END`. Time when the ended activity is removed from the Lock Screen.
                     ISO-8601 UTC timestamp, for example `2030-01-01T10:00:00Z`. An unparseable value returns
                     400 with code 2001.
               required:
                 - "groupId"
                 - "action"
+            examples:
+              update:
+                summary: Update the content
+                value:
+                  groupId: match-1
+                  action: UPDATE
+                  contentState:
+                    homeTeamScore: 1
+                    awayTeamScore: 0
+                    matchStatus: 2nd Half
+                  priority: 10
+              end:
+                summary: End the activity
+                value:
+                  groupId: match-1
+                  action: END
+                  priority: 10
       responses:
         '200':
           description: "The update was accepted. Returns no response body."
@@ -9006,7 +9090,9 @@ components:
         liveActAttr:
           type: object
           description: |
-            Static attributes of the live activity. Used only when `type` is `LIVE_ACTIVITY`.
+            Static attributes of the live activity. The fields must match the `ActivityAttributes` type in
+            the app; Netmera does not check them, and iOS does not start an activity that does not match.
+            Used only when `type` is `LIVE_ACTIVITY`.
           additionalProperties: true
         liveActAttrType:
           type: string
@@ -9130,7 +9216,8 @@ components:
           type: string
           description: |
             Group identifier of the live activity. Required when the notification definition is a
-            live activity (otherwise HTTP 400, code `2009`).
+            live activity (otherwise HTTP 400, code `2009`). Use a value unique to the user:
+            `update-live-activity` reaches every device that holds an activity with the same value.
         liveActEndDate:
           type: string
           format: date-time
@@ -9299,7 +9386,9 @@ components:
         liveActAttr:
           type: object
           description: |
-            Static attributes of the live activity. Live activity definitions only.
+            Static attributes of the live activity. The fields must match the `ActivityAttributes` type in
+            the app; Netmera does not check them, and iOS does not start an activity that does not match.
+            Live activity definitions only.
           additionalProperties: true
         liveActAttrType:
           type: string

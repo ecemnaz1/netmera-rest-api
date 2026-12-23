@@ -48,7 +48,7 @@ GOALS = {
     "sendBulkNotification": "Send one message to an audience: tags, segments, profile attributes, a location or everyone.",
     "createNotificationDefinition": "Create a reusable transactional message once; use its key for every personal send.",
     "sendNotification": "Send a personal message, such as an OTP or an order update, to one or more users.",
-    "updateLiveActivity": "Start, update or end an iOS Live Activity for a group.",
+    "updateLiveActivity": "Update or end an iOS Live Activity that has already started.",
     "sendEmailAndSms": "Send an email or an SMS to one user, with the content in the request or from a template.",
     "sendEmailWithAttachment": "Send a panel email to one user with files attached.",
     "sendBulkEmail": "Send a panel email template to an audience, filling its placeholders at send time.",
